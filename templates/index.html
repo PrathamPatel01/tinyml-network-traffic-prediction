@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packet Data Graph</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Packet Data Graph</h1>
+    <img id="graph" src="" alt="Graph">
+    <script>
+        function fetchGraph() {
+            $.ajax({
+                url: '/update_graph',
+                method: 'GET',
+                success: function(data) {
+                    $('#graph').attr('src', 'data:image/png;base64,' + data.graph);
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            fetchGraph(); // Fetch the graph initially
+            setInterval(fetchGraph, 5000); // Update the graph every 5 seconds
+        });
+    </script>
+</body>
+</html>

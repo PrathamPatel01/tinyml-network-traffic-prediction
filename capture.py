@@ -1,9 +1,11 @@
 import pyshark
 import os
+
 import threading
 import csv
 
 stop_sniffing = threading.Event()
+
 
 def capture_packets(interface):
     capture = pyshark.LiveCapture(interface=interface)
@@ -46,6 +48,7 @@ def capture_packets(interface):
 
     return packet_data
 
+
 def save_packets_to_csv(packet_data, output_file):
     print("Time to save the packets")
 
@@ -63,6 +66,7 @@ def save_packets_to_csv(packet_data, output_file):
             print(f"An error occurred while saving the file: {e}")
     else:
         print("No packet data captured.")
+
 
 if __name__ == "__main__":
     # Specify the network interface to capture packets (use 'Wi-Fi' or 'Ethernet' interface)
