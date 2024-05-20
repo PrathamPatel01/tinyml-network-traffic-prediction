@@ -19,7 +19,7 @@ def create_plot():
     df = read_data()
     # Debugging: Print the columns and first few rows
     print("DataFrame columns:", df.columns)
-    print("First few rows of the DataFrame:\n", df.head())
+    print("Number of rows:", len(df))
 
     plt.figure(figsize=(12, 6))
     for ip, group in df.groupby('SourceIP'):
@@ -45,7 +45,7 @@ def update_graph():
 
 def update_data():
     while True:
-        time.sleep(5)
+        time.sleep(1)
         create_plot()  # This will update the plot every 5 seconds
 
 # Start the background thread

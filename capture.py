@@ -28,7 +28,8 @@ def get_local_ip():
 
 def capture_packets(network_interface, local_ip):
     global packet_data
-    capture = pyshark.LiveCapture(interface=network_interface)
+    # for now only filter http packets
+    capture = pyshark.LiveCapture(interface=network_interface, display_filter="http")
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
 
     def sniff_packets():
@@ -45,7 +46,7 @@ def capture_packets(network_interface, local_ip):
                     protocol = packet.highest_layer
                     length = packet.length
 
-                    if dst_ip == local_ip:
+                    if dst_ip == local_ip or src_ip == local_ip:
                         packet_info = (timestamp, src_ip, dst_ip, protocol, length)
                         print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}, "
                               f"port: {port}")
