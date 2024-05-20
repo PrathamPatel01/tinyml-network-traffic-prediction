@@ -15,9 +15,14 @@ def read_data():
     return df
 
 def create_plot():
+
     df = read_data()
+    # Debugging: Print the columns and first few rows
+    print("DataFrame columns:", df.columns)
+    print("First few rows of the DataFrame:\n", df.head())
+
     plt.figure(figsize=(12, 6))
-    for ip, group in df.groupby('Source'):
+    for ip, group in df.groupby('SourceIP'):
         plt.plot(group['Timestamp'], group['Length'], label=ip)
     plt.xlabel('Time')
     plt.ylabel('Packet Size')
