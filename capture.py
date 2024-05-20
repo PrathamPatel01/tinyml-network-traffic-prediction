@@ -1,5 +1,5 @@
 import pyshark
-import os
+import socket
 import threading
 import csv
 import time
@@ -12,8 +12,19 @@ stop_sniffing = threading.Event()
 packet_data = []
 output_file = 'packet_data.csv'
 
+def get_local_ip():
+    try:
+        # Connect to an external DNS server to get the local IP address
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(('8.8.8.8', 80))
+        local_ip = s.getsockname()[0]
+        s.close()
+        return local_ip
+    except Exception as e:
+        print(f"An error occurred while getting the local IP address: {e}")
+        return None
 
-def capture_packets(network_interface):
+def capture_packets(network_interface, local_ip):
     global packet_data
     capture = pyshark.LiveCapture(interface=network_interface)
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
@@ -30,10 +41,11 @@ def capture_packets(network_interface):
                     protocol = packet.highest_layer
                     length = packet.length
 
-                    packet_info = (timestamp, src_ip, dst_ip, protocol, length)
-                    print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}")
+                    if src_ip == local_ip:
+                        packet_info = (timestamp, src_ip, dst_ip, protocol, length)
+                        print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}")
 
-                    packet_data.append(packet_info)
+                        packet_data.append(packet_info)
                 except AttributeError:
                     # Skip packets that don't have IP layer
                     continue
@@ -57,7 +69,6 @@ def capture_packets(network_interface):
     save_thread.join()
     print("Stopped packet capture.")
 
-
 def save_packets_to_csv(packet_data, output_file):
     print("Time to save the packets")
 
@@ -76,16 +87,19 @@ def save_packets_to_csv(packet_data, output_file):
     else:
         print("No packet data captured.")
 
-
 def periodic_save():
     while not stop_sniffing.is_set():
         time.sleep(UPDATE_INTERVAL)
         save_packets_to_csv(packet_data, output_file)
 
-
 if __name__ == "__main__":
     # Specify the network interface to capture packets (use 'Wi-Fi' or 'Ethernet' interface)
     interface = "Wi-Fi"  # Update this with your actual interface name
-    print(f"Output file path: {output_file}")
-    capture_packets(interface)
-    print(packet_data)
+    local_ip = get_local_ip()
+    if local_ip:
+        print(f"Local IP address: {local_ip}")
+        print(f"Output file path: {output_file}")
+        capture_packets(interface, local_ip)
+        print(packet_data)
+    else:
+        print("Could not determine local IP address.")
