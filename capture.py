@@ -29,7 +29,7 @@ def get_local_ip():
 def capture_packets(network_interface, local_ip):
     global packet_data
     # for now only filter http packets
-    capture = pyshark.LiveCapture(interface=network_interface, display_filter="http")
+    capture = pyshark.LiveCapture(interface=network_interface)
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
 
     def sniff_packets():
