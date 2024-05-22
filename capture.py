@@ -14,6 +14,8 @@ output_file = 'packet_data.csv'
 
 
 def get_local_ip():
+    """Get the local IP address of the machine by connecting to an external DNS server.
+    Returns:    The local IP address as a string, or None if an error occurred."""
     try:
         # Connect to an external DNS server to get the local IP address
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -26,19 +28,20 @@ def get_local_ip():
         return None
 
 
-def capture_packets(network_interface, local_ip):
+def capture_packets(network_interface, local_ip_addr):
+    """Capture packets on the specified network interface and save them to a CSV file."""
     global packet_data
     # for now only filter http packets
     capture = pyshark.LiveCapture(interface=network_interface)
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
 
     def sniff_packets():
+        """Sniff packets and process them."""
         try:
             for packet in capture.sniff_continuously():
                 if stop_sniffing.is_set():
                     break
                 try:
-                    # timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                     timestamp = packet.sniff_time
                     port = packet.transport_layer
                     src_ip = packet.ip.src
@@ -46,7 +49,7 @@ def capture_packets(network_interface, local_ip):
                     protocol = packet.highest_layer
                     length = packet.length
 
-                    if dst_ip == local_ip or src_ip == local_ip:
+                    if dst_ip == local_ip_addr or src_ip == local_ip_addr:
                         packet_info = (timestamp, src_ip, dst_ip, protocol, length)
                         print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}, "
                               f"port: {port}")
@@ -77,7 +80,9 @@ def capture_packets(network_interface, local_ip):
 
 
 def save_packets_to_csv(packet_data, output_file):
-    print("Time to save the packets")
+    """Save the packet data to a CSV file.
+    Args:  packet_data: List of packet data tuples
+           output_file: Output file path"""
 
     if packet_data:
         # Debugging output for packet data
