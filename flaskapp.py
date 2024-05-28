@@ -8,6 +8,8 @@ import base64
 
 app = Flask(__name__)
 data_file = 'packet_data.csv'
+no_of_rows_changed = False
+No_OF_ROWS = 0
 
 def read_data():
     # Read the data from the CSV file and process it
@@ -15,12 +17,7 @@ def read_data():
     return df
 
 def create_plot():
-
     df = read_data()
-    # Debugging: Print the columns and first few rows
-    print("DataFrame columns:", df.columns)
-    print("Number of rows:", len(df))
-
     plt.figure(figsize=(12, 6))
     for ip, group in df.groupby('SourceIP'):
         plt.plot(group['Timestamp'], group['Length'], label=ip)
@@ -44,9 +41,17 @@ def update_graph():
     return jsonify({'graph': graph_url})
 
 def update_data():
+    global No_OF_ROWS, no_of_rows_changed
     while True:
-        time.sleep(1)
-        create_plot()  # This will update the plot every 5 seconds
+        df = read_data()
+        current_row_count = len(df)
+        if current_row_count != No_OF_ROWS:
+            No_OF_ROWS = current_row_count
+            no_of_rows_changed = True
+            print(f"Number of rows changed: {No_OF_ROWS}")
+        else:
+            no_of_rows_changed = False
+        time.sleep(5)  # Check every 5 seconds
 
 # Start the background thread
 thread = Thread(target=update_data)

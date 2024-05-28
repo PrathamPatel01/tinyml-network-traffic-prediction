@@ -11,6 +11,7 @@ UPDATE_INTERVAL = 5
 stop_sniffing = threading.Event()
 packet_data = []
 output_file = 'packet_data.csv'
+youtube_cidr = '74.125.205.0/24'
 
 
 def get_local_ip():
@@ -32,7 +33,8 @@ def capture_packets(network_interface, local_ip_addr):
     """Capture packets on the specified network interface and save them to a CSV file."""
     global packet_data
     # for now only filter http packets
-    capture = pyshark.LiveCapture(interface=network_interface)
+    capture_filter = f'(ip.dst == {youtube_cidr} or ip.src == {youtube_cidr}) and (http or ssl)'
+    capture = pyshark.LiveCapture(interface=network_interface, display_filter=capture_filter)
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
 
     def sniff_packets():
@@ -49,12 +51,12 @@ def capture_packets(network_interface, local_ip_addr):
                     protocol = packet.highest_layer
                     length = packet.length
 
-                    if dst_ip == local_ip_addr or src_ip == local_ip_addr:
-                        packet_info = (timestamp, src_ip, dst_ip, protocol, length)
-                        print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}, "
-                              f"port: {port}")
+                    # if dst_ip == local_ip_addr and src_ip == '74.125.131.136':
+                    packet_info = (timestamp, src_ip, dst_ip, protocol, length)
+                    print(f"Packet: {timestamp}, {src_ip} -> {dst_ip}, Protocol: {protocol}, Length: {length}, "
+                          f"port: {port}")
 
-                        packet_data.append(packet_info)
+                    packet_data.append(packet_info)
                 except AttributeError:
                     # Skip packets that don't have IP layer
                     continue
