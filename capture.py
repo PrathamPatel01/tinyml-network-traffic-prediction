@@ -33,7 +33,8 @@ def capture_packets(network_interface, local_ip_addr):
     """Capture packets on the specified network interface and save them to a CSV file."""
     global packet_data
     # for now only filter http packets
-    capture_filter = f'(ip.dst == {youtube_cidr} or ip.src == {youtube_cidr}) and (http or ssl)'
+    # capture_filter = f'(ip.dst == {youtube_cidr} or ip.src == {youtube_cidr}) and (http or ssl)'
+    capture_filter = f'(http or ssl)'
     capture = pyshark.LiveCapture(interface=network_interface, display_filter=capture_filter)
     print(f"Capturing packets on interface {network_interface}. Press Enter to stop...")
 
