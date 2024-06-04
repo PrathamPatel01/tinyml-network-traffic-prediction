@@ -1,9 +1,8 @@
 import threading
 import time
+from model_trainer import fine_tune_model
 from extend_predictions import build_graph
-from fine_tune_model import fine_tune_model
-from data_handler import  read_data
-
+from data_handler import read_data
 
 
 def display_data_loop():
@@ -28,6 +27,7 @@ def fine_tune_model_loop():
             except Exception as e:
                 print(f"Error fine-tuning model: {e}")
 
+
 if __name__ == '__main__':
     print("Starting monitoring...")
     # run capture ad then run this code
@@ -35,4 +35,3 @@ if __name__ == '__main__':
     fine_tune_model_loop()
 
 # What will be the output of the following code?
-

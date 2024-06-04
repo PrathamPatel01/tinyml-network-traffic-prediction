@@ -1,5 +1,6 @@
 import numpy as np
 from keras.optimizers import Adam
+from keras.saving.save import load_model
 from sklearn.preprocessing import MinMaxScaler
 from keras.models import Sequential, save_model
 from keras.layers import Conv1D, MaxPooling1D, Flatten, RepeatVector, LSTM, Dense
@@ -65,7 +66,7 @@ def train_and_save_model(epochs=100, validation_split=0.2):
     model = create_model()
     # Early stopping can be implemented here (see comments below)
 
-    history = model.fit(X, y, epochs=epochs, verbose=1, validation_split=validation_split)
+    history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
     # Plot training and validation loss curves (see comments below)
 
     save_model(model, model_file)
@@ -73,6 +74,43 @@ def train_and_save_model(epochs=100, validation_split=0.2):
     logging.info("Model trained and saved.")
 
 
+def fine_tune_model(epochs=10, validation_split=0.2):
+    logging.info("Fine-tuning model...")
+    df = read_data()
+    if df.empty:
+        logging.error("No data available for fine-tuning")
+        return
+
+    df_resampled = df.resample('10s', on='Timestamp').sum().fillna(0).reset_index()
+
+    scaler = joblib.load(scaler_file)
+    df_resampled['Length'] = scaler.transform(df_resampled[['Length']])
+    X, y = create_sequences(df_resampled, sequence_length)
+    X = X.reshape((X.shape[0], X.shape[1], 1))
+
+    try:
+        model = load_model(model_file)
+    except Exception as e:
+        logging.error(f"Error loading the model: {e}")
+        return
+
+    original_loss = model.evaluate(X, y, verbose=0)
+    logging.info(f"Original model loss: {original_loss}")
+
+    history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
+
+    fine_tuned_loss = model.evaluate(X, y, verbose=0)
+    logging.info(f"Fine-tuned model loss: {fine_tuned_loss}")
+
+    if fine_tuned_loss < original_loss:
+        save_model(model, model_file)
+        joblib.dump(scaler, scaler_file)
+        logging.info("Fine-tuned model saved as it performs better.")
+    else:
+        logging.info("Fine-tuned model did not perform better, not saved.")
+
+
 if __name__ == '__main__':
     print("Training model...")
-    train_and_save_model()
+    # train_and_save_model()
+    fine_tune_model()
