@@ -1,3 +1,6 @@
+"""This script tests the trained model using the test data and calculates the Mean Squared Error (MSE) and Mean
+Absolute Error (MAE) metrics."""
+
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler

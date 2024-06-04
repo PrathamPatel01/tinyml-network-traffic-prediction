@@ -1,6 +1,6 @@
 import threading
 import time
-from extend_predictionsV2 import build_graph
+from extend_predictions import build_graph
 from fine_tune_model import fine_tune_model
 from data_handler import  read_data
 

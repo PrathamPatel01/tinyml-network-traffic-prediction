@@ -47,7 +47,7 @@ def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
         extended_timestamps.append(current_timestamp)
     return extended_predictions, extended_timestamps
 
-def build_graph():
+def test_model():
     logging.info("Testing model...")
     df = read_data()
     if df.empty:
@@ -78,7 +78,7 @@ def build_graph():
 
     # Extend predictions for the next 5 minutes
     last_sequence = X[-1].reshape(sequence_length)
-    last_timestamp = df_resampled['Timestamp'].iloc[-sequence_length]
+    last_timestamp = df_resampled['Timestamp'].iloc[-1]
     extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps, last_timestamp, 10)
 
     # Plot predictions
@@ -86,5 +86,4 @@ def build_graph():
 
 if __name__ == '__main__':
     print("Testing model...")
-
-    build_graph()
+    test_model()
