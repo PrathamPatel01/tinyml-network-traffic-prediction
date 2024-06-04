@@ -46,7 +46,7 @@ def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
         timestamps.append(last_timestamp)
     return predictions, timestamps
 
-def test_model():
+def build_graph():
     logging.info("Testing model...")
     df = read_data()
     if df.empty:
@@ -85,4 +85,4 @@ def test_model():
 
 if __name__ == '__main__':
     print("Testing model...")
-    test_model()
+    build_graph()
