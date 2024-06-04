@@ -8,6 +8,9 @@ import numpy as np
 import pandas as pd
 import os
 import tensorflow as tf
+import time
+import sys
+import contextlib
 
 # Suppress TensorFlow and Keras messages
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -20,6 +23,18 @@ model_file = 'trained_model.h5'
 scaler_file = 'scaler.gz'
 sequence_length = 5
 prediction_steps = 15  # 5 minutes (15 steps of 10 seconds each)
+
+last_timestamp = None  # To keep track of the last timestamp
+
+@contextlib.contextmanager
+def suppress_stdout():
+    with open(os.devnull, 'w') as devnull:
+        old_stdout = sys.stdout
+        sys.stdout = devnull
+        try:
+            yield
+        finally:
+            sys.stdout = old_stdout
 
 def create_sequences(data):
     sequences, targets = [], []
@@ -45,18 +60,35 @@ def plot_predictions(df, true_values, predicted, extended_values=None, extended_
 def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
     predictions, timestamps = [], []
     for _ in range(steps):
-        prediction = model.predict(last_sequence.reshape(1, sequence_length, 1))
+        with suppress_stdout():
+            prediction = model.predict(last_sequence.reshape(1, sequence_length, 1))
         predictions.append(prediction[0, 0])
         last_sequence = np.append(last_sequence[1:], prediction)
         last_timestamp += pd.Timedelta(seconds=interval)
         timestamps.append(last_timestamp)
     return predictions, timestamps
 
+def check_new_data(df):
+    global last_timestamp
+    if last_timestamp is None:
+        last_timestamp = df['Timestamp'].max()
+        return True
+    else:
+        new_timestamp = df['Timestamp'].max()
+        if new_timestamp > last_timestamp:
+            last_timestamp = new_timestamp
+            return True
+        return False
+
 def build_graph():
     logging.info("Testing model...")
     df = read_data()
     if df.empty:
         logging.error("No data available for testing")
+        return
+
+    if not check_new_data(df):
+        logging.info("No new data available")
         return
 
     df_resampled = df.resample('10s', on='Timestamp').sum().fillna(0).reset_index()
@@ -71,7 +103,8 @@ def build_graph():
     model = load_model(model_file)
 
     # Make predictions
-    predictions = model.predict(sequences)
+    with suppress_stdout():
+        predictions = model.predict(sequences)
 
     # Calculate MSE and MAE
     mse = mean_squared_error(targets, predictions)
@@ -91,4 +124,6 @@ def build_graph():
 
 if __name__ == '__main__':
     print("Testing model...")
-    build_graph()
+    while True:
+        build_graph()
+        time.sleep(5)
