@@ -3,27 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Packet Data Graph</title>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <title>Network Packet Length Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        #graph-container {
+            margin: 20px auto;
+            width: 80%;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #graph {
+            width: 100%;
+            height: auto;
+        }
+    </style>
 </head>
 <body>
-    <h1>Packet Data Graph</h1>
-    <img id="graph" src="" alt="Graph">
+    <h1>Network Packet Length Prediction</h1>
+    <div id="graph-container">
+        <img id="graph" src="" alt="Graph will be displayed here">
+    </div>
+
     <script>
         function fetchGraph() {
-            $.ajax({
-                url: '/update_graph',
-                method: 'GET',
-                success: function(data) {
-                    $('#graph').attr('src', 'data:image/png;base64,' + data.graph);
-                }
-            });
+            console.log("Fetching graph...");
+            fetch('/update_graph')
+                .then(response => {
+                    console.log("Received response from /update_graph");
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        console.error("Error in response:", data.error);
+                        alert(data.error);
+                    } else {
+                        console.log("Updating graph image");
+                        document.getElementById('graph').src = 'data:image/png;base64,' + data.graph;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching the graph:', error);
+                });
         }
 
-        $(document).ready(function() {
-            fetchGraph(); // Fetch the graph initially
-            setInterval(fetchGraph, 5000); // Update the graph every 5 seconds
-        });
+        // Fetch the graph every 5 seconds
+        setInterval(fetchGraph, 5000);
+
+        // Fetch the graph immediately on load
+        fetchGraph();
     </script>
 </body>
 </html>
