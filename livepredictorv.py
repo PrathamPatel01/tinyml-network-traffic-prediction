@@ -5,7 +5,7 @@ from data_handler import read_data
 from graph import plot_packet_data
 from model_trainer import train_and_save_model
 import joblib
-
+import matplotlib.pyplot as plt
 model_file = 'trained_model.h5'
 scaler_file = 'scaler.gz'
 num_predictions = 30  # 30 predictions for 5 minutes ahead at 10s intervals
@@ -45,11 +45,32 @@ def predict(df_resample, X):
     return scaler.inverse_transform(np.array(predictions).reshape(-1, 1))
 
 
+def plot_predictions(df_resample, predictions, num_predictions, sequence_length):
+    # Create a timestamp range for the predictions
+    last_timestamp = df_resample.index[-1]
+    prediction_timestamps = pd.date_range(start=last_timestamp, periods=num_predictions + 1, freq='10S')[1:]
+
+    # Create a DataFrame for the predictions
+    df_predictions = pd.DataFrame(predictions, index=prediction_timestamps, columns=['Predicted Length'])
+
+    # Concatenate the original and predicted data
+    df_combined = pd.concat([df_resample, df_predictions])
+
+    # Plot the data
+    plt.figure(figsize=(12, 6))
+    plt.plot(df_combined.index, df_combined['Length'], label='Original Data')
+    plt.plot(df_predictions.index, df_predictions['Predicted Length'], label='Predictions', linestyle='--')
+    plt.xlabel('Timestamp')
+    plt.ylabel('Packet Length')
+    plt.legend()
+    plt.title('Original Data and Predictions')
+    plt.show()
+
 if __name__ == '__main__':
     df = pd.read_csv('packet_data.csv', parse_dates=['Timestamp'])
     df.set_index('Timestamp', inplace=True)
     # Step 3: Resample the data to 10-second intervals and sum the packet sizes
     df_resampled = df.resample('10s').sum().fillna(0)
     X, y = create_sequences(df_resampled['Length'], sequence_length)
-    prediction_array = predict(df_resampled, X)
-    plot_packet_data(prediction_array)
+    predictions = predict(df_resampled, X)
+    plot_predictions(df_resampled, predictions, num_predictions, sequence_length)
