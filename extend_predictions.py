@@ -6,6 +6,12 @@ from keras.models import load_model
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 import numpy as np
 import pandas as pd
+import os
+import tensorflow as tf
+
+# Suppress TensorFlow and Keras messages
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
+tf.get_logger().setLevel('ERROR')
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s')
 

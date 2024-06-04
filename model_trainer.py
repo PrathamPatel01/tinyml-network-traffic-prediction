@@ -1,4 +1,5 @@
 import numpy as np
+from keras.optimizers import Adam
 from sklearn.preprocessing import MinMaxScaler
 from keras.models import Sequential, save_model
 from keras.layers import Conv1D, MaxPooling1D, Flatten, RepeatVector, LSTM, Dense
@@ -34,11 +35,12 @@ def create_model():
         LSTM(25, activation='relu'),
         Dense(1)
     ])
-    model.compile(optimizer='adam', loss='mse')
+    model.compile(optimizer=Adam(learning_rate=0.01), loss='mse')  # Experiment with different learning rates
+
     return model
 
 
-def train_and_save_model(epochs=10, validation_split=0.2):
+def train_and_save_model(epochs=100, validation_split=0.2):
     """Trains and saves the model with hyperparameter options.
 
     Args:
