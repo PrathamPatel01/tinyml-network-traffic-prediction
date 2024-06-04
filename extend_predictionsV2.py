@@ -9,6 +9,8 @@ import pandas as pd
 import os
 import tensorflow as tf
 import time
+import sys
+import contextlib
 
 # Suppress TensorFlow and Keras messages
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -24,6 +26,15 @@ prediction_steps = 15  # 5 minutes (15 steps of 10 seconds each)
 
 last_timestamp = None  # To keep track of the last timestamp
 
+@contextlib.contextmanager
+def suppress_stdout():
+    with open(os.devnull, 'w') as devnull:
+        old_stdout = sys.stdout
+        sys.stdout = devnull
+        try:
+            yield
+        finally:
+            sys.stdout = old_stdout
 
 def create_sequences(data):
     sequences, targets = [], []
@@ -33,7 +44,6 @@ def create_sequences(data):
         sequences.append(sequence.astype(float))
         targets.append(target.astype(float))
     return np.array(sequences), np.array(targets)
-
 
 def plot_predictions(df, true_values, predicted, extended_values=None, extended_timestamps=None):
     plt.figure(figsize=(10, 6))
@@ -47,17 +57,16 @@ def plot_predictions(df, true_values, predicted, extended_values=None, extended_
     plt.legend()
     plt.show()
 
-
 def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
     predictions, timestamps = [], []
     for _ in range(steps):
-        prediction = model.predict(last_sequence.reshape(1, sequence_length, 1))
+        with suppress_stdout():
+            prediction = model.predict(last_sequence.reshape(1, sequence_length, 1))
         predictions.append(prediction[0, 0])
         last_sequence = np.append(last_sequence[1:], prediction)
         last_timestamp += pd.Timedelta(seconds=interval)
         timestamps.append(last_timestamp)
     return predictions, timestamps
-
 
 def check_new_data(df):
     global last_timestamp
@@ -70,7 +79,6 @@ def check_new_data(df):
             last_timestamp = new_timestamp
             return True
         return False
-
 
 def build_graph():
     logging.info("Testing model...")
@@ -89,33 +97,30 @@ def build_graph():
     scaler = joblib.load(scaler_file)
     df_resampled['Length'] = scaler.transform(df_resampled[['Length']])
     sequences, targets = create_sequences(df_resampled)
-    try:
-        sequences = sequences.reshape((sequences.shape[0], sequences.shape[1], 1))
+    sequences = sequences.reshape((sequences.shape[0], sequences.shape[1], 1))
 
-        # Load model
-        model = load_model(model_file)
+    # Load model
+    model = load_model(model_file)
 
-        # Make predictions
+    # Make predictions
+    with suppress_stdout():
         predictions = model.predict(sequences)
 
-        # Calculate MSE and MAE
-        mse = mean_squared_error(targets, predictions)
-        mae = mean_absolute_error(targets, predictions)
+    # Calculate MSE and MAE
+    mse = mean_squared_error(targets, predictions)
+    mae = mean_absolute_error(targets, predictions)
 
-        logging.info(f"Model testing completed. MSE: {mse}, MAE: {mae}")
-        print(f"MSE: {mse}")
-        print(f"MAE: {mae}")
+    logging.info(f"Model testing completed. MSE: {mse}, MAE: {mae}")
+    print(f"MSE: {mse}")
+    print(f"MAE: {mae}")
 
-        # Extend predictions
-        last_sequence = sequences[-1].reshape(sequence_length)
-        last_timestamp = df_resampled['Timestamp'].iloc[-sequence_length]
-        extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps,
-                                                                       last_timestamp, 10)
+    # Extend predictions
+    last_sequence = sequences[-1].reshape(sequence_length)
+    last_timestamp = df_resampled['Timestamp'].iloc[-sequence_length]
+    extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps, last_timestamp, 10)
 
-        # Plot predictions
-        plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
-    except:
-        print("Not enough data")
+    # Plot predictions
+    plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
 
 if __name__ == '__main__':
     print("Testing model...")
