@@ -18,11 +18,11 @@ def create_sequences(data, seq_length):
     xs, ys = [], []
     for i in range(len(data) - seq_length):
         x = data['Length'].iloc[i:i + seq_length].astype(float)
+        print(f"Index {i}: x.shape = {x.shape}")  # Print the shape of x
         y = data['Length'].iloc[i + seq_length].astype(float)
         xs.append(x)
         ys.append(y)
     return np.array(xs), np.array(ys)
-
 
 def create_model():
     model = Sequential([
@@ -38,22 +38,33 @@ def create_model():
     return model
 
 
-def train_and_save_model():
+def train_and_save_model(epochs=10, validation_split=0.2):
+    """Trains and saves the model with hyperparameter options.
+
+    Args:
+        epochs (int, optional): Number of epochs to train. Defaults to 10.
+        validation_split (float, optional): Fraction of data for validation. Defaults to 0.2.
+    """
+
     logging.info("Training model...")
     df = read_data()
     if df.empty:
         logging.error("No data available for training")
         return
 
-    df_resampled = df.resample('2s', on='Timestamp').sum().fillna(0).reset_index()
+    df_resampled = df.resample('10s', on='Timestamp').sum().fillna(0).reset_index()
 
     scaler = MinMaxScaler()
     df_resampled['Length'] = scaler.fit_transform(df_resampled[['Length']])
     X, y = create_sequences(df_resampled, sequence_length)
+    print(X.shape)
     X = X.reshape((X.shape[0], X.shape[1], 1))
 
     model = create_model()
-    model.fit(X, y, epochs=10, verbose=1, validation_split=0.2)
+    # Early stopping can be implemented here (see comments below)
+
+    history = model.fit(X, y, epochs=epochs, verbose=1, validation_split=validation_split)
+    # Plot training and validation loss curves (see comments below)
 
     save_model(model, model_file)
     joblib.dump(scaler, scaler_file)
@@ -62,3 +73,4 @@ def train_and_save_model():
 
 if __name__ == '__main__':
     print("Training model...")
+    train_and_save_model()
