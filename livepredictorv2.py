@@ -54,6 +54,7 @@ def plot_actual(df_resample):
     plt.grid(True)
     plt.show()
 
+
 def plot_prediction_only(df_resample, X, predictions):
     # Assuming df_resample and X are already defined and preprocessed
     num_predictions = 30  # Example number of predictions
@@ -93,6 +94,7 @@ def plot_both(df_resample, predictions, num_predictions):
     plt.legend()
     plt.title('Original Data and Predictions')
     plt.show()
+
 
 if __name__ == '__main__':
     df = pd.read_csv('packet_data.csv', parse_dates=['Timestamp'])
