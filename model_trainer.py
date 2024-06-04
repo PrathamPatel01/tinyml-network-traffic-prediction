@@ -7,6 +7,7 @@ from keras.layers import Conv1D, MaxPooling1D, Flatten, RepeatVector, LSTM, Dens
 import joblib
 import logging
 from data_handler import read_data
+import pandas as pd
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
@@ -25,6 +26,7 @@ def create_sequences(data, seq_length):
         xs.append(x)
         ys.append(y)
     return np.array(xs), np.array(ys)
+
 
 def create_model():
     model = Sequential([
@@ -81,33 +83,32 @@ def fine_tune_model(epochs=10, validation_split=0.2):
         logging.error("No data available for fine-tuning")
         return
 
-    df_resampled = df.resample('10s', on='Timestamp').sum().fillna(0).reset_index()
-
-    scaler = joblib.load(scaler_file)
-    df_resampled['Length'] = scaler.transform(df_resampled[['Length']])
-    X, y = create_sequences(df_resampled, sequence_length)
-    X = X.reshape((X.shape[0], X.shape[1], 1))
-
     try:
+        df['Timestamp'] = pd.to_datetime(df['Timestamp'])
+        df_resampled = df.resample('10S', on='Timestamp').sum().fillna(0).reset_index()
+
+        scaler = joblib.load(scaler_file)
+        df_resampled['Length'] = scaler.transform(df_resampled[['Length']])
+        X, y = create_sequences(df_resampled, sequence_length)
+        X = X.reshape((X.shape[0], X.shape[1], 1))
+
         model = load_model(model_file)
+        original_loss = model.evaluate(X, y, verbose=0)
+        logging.info(f"Original model loss: {original_loss}")
+
+        history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
+
+        fine_tuned_loss = model.evaluate(X, y, verbose=0)
+        logging.info(f"Fine-tuned model loss: {fine_tuned_loss}")
+
+        if fine_tuned_loss < original_loss:
+            save_model(model, model_file)
+            joblib.dump(scaler, scaler_file)
+            logging.info("Fine-tuned model saved as it performs better.")
+        else:
+            logging.info("Fine-tuned model did not perform better, not saved.")
     except Exception as e:
-        logging.error(f"Error loading the model: {e}")
-        return
-
-    original_loss = model.evaluate(X, y, verbose=0)
-    logging.info(f"Original model loss: {original_loss}")
-
-    history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
-
-    fine_tuned_loss = model.evaluate(X, y, verbose=0)
-    logging.info(f"Fine-tuned model loss: {fine_tuned_loss}")
-
-    if fine_tuned_loss < original_loss:
-        save_model(model, model_file)
-        joblib.dump(scaler, scaler_file)
-        logging.info("Fine-tuned model saved as it performs better.")
-    else:
-        logging.info("Fine-tuned model did not perform better, not saved.")
+        logging.error(f"Error in fine-tuning model: {e}")
 
 
 if __name__ == '__main__':

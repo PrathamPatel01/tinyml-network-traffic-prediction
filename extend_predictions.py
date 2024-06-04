@@ -26,6 +26,7 @@ prediction_steps = 15  # 5 minutes (15 steps of 10 seconds each)
 
 last_timestamp = None  # To keep track of the last timestamp
 
+
 @contextlib.contextmanager
 def suppress_stdout():
     with open(os.devnull, 'w') as devnull:
@@ -36,6 +37,7 @@ def suppress_stdout():
         finally:
             sys.stdout = old_stdout
 
+
 def create_sequences(data):
     sequences, targets = [], []
     for i in range(len(data) - sequence_length):
@@ -44,6 +46,7 @@ def create_sequences(data):
         sequences.append(sequence.astype(float))
         targets.append(target.astype(float))
     return np.array(sequences), np.array(targets)
+
 
 def plot_predictions(df, true_values, predicted, extended_values=None, extended_timestamps=None):
     plt.figure(figsize=(10, 6))
@@ -57,6 +60,7 @@ def plot_predictions(df, true_values, predicted, extended_values=None, extended_
     plt.legend()
     plt.show()
 
+
 def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
     predictions, timestamps = [], []
     for _ in range(steps):
@@ -67,6 +71,7 @@ def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
         last_timestamp += pd.Timedelta(seconds=interval)
         timestamps.append(last_timestamp)
     return predictions, timestamps
+
 
 def check_new_data(df):
     global last_timestamp
@@ -79,6 +84,7 @@ def check_new_data(df):
             last_timestamp = new_timestamp
             return True
         return False
+
 
 def build_graph():
     logging.info("Testing model...")
@@ -117,10 +123,12 @@ def build_graph():
     # Extend predictions
     last_sequence = sequences[-1].reshape(sequence_length)
     last_timestamp = df_resampled['Timestamp'].iloc[-sequence_length]
-    extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps, last_timestamp, 10)
+    extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps,
+                                                                   last_timestamp, 10)
 
     # Plot predictions
     plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
+
 
 if __name__ == '__main__':
     print("Testing model...")
