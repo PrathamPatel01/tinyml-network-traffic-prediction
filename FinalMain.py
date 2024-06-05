@@ -1,6 +1,6 @@
 import threading
 import time
-from model_trainer import fine_tune_model
+from model_trainer_CNN_LSTM import fine_tune_model
 from live_monitoring import build_graph
 from data_handler import read_data
 

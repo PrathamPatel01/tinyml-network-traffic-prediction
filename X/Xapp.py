@@ -7,7 +7,7 @@ import base64
 from keras.models import load_model
 import joblib
 import logging
-from model_trainer import train_and_save_model
+from model_trainer_CNN_LSTM import train_and_save_model
 from data_handler import read_data
 
 # Configure logging

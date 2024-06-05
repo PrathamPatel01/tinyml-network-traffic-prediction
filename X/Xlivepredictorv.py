@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 from data_handler import read_data
 from graph import plot_packet_data
-from model_trainer import train_and_save_model
+from model_trainer_CNN_LSTM import train_and_save_model
 import joblib
 import matplotlib.pyplot as plt
 
