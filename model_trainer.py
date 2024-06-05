@@ -43,16 +43,17 @@ def create_model():
     return model
 
 
-def train_and_save_model(epochs=100, validation_split=0.2):
+def train_and_save_model(file, epochs=100, validation_split=0.2):
     """Trains and saves the model with hyperparameter options.
 
     Args:
         epochs (int, optional): Number of epochs to train. Defaults to 10.
         validation_split (float, optional): Fraction of data for validation. Defaults to 0.2.
+        :param file:
     """
 
     logging.info("Training model...")
-    df = read_data()
+    df = read_data(file)
     if df.empty:
         logging.error("No data available for training")
         return
@@ -113,5 +114,6 @@ def fine_tune_model(epochs=10, validation_split=0.2):
 
 if __name__ == '__main__':
     print("Training model...")
-    # train_and_save_model()
+    file = 'TrainData.csv'
+    train_and_save_model(file)
     fine_tune_model()

@@ -7,9 +7,9 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(mess
 data_file = 'packet_data.csv'
 
 
-def read_data():
+def read_data(file_name='packet_data.csv'):
     try:
-        df = pd.read_csv(data_file, parse_dates=['Timestamp'])
+        df = pd.read_csv(file_name, parse_dates=['Timestamp'])
         logging.info(f"Data read: {df.shape} rows")
         return df
     except Exception as e:
