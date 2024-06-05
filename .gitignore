@@ -1,3 +1,7 @@
 .idea
 /.ipynb_checkpoints/
 packet_data.csv
+/TrainData.csv
+/trained_model.h5
+/scaler.gz
+/resampled_data.csv
