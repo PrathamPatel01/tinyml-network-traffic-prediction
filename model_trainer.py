@@ -43,7 +43,7 @@ def create_model():
     return model
 
 
-def train_and_save_model(file, epochs=100, validation_split=0.2):
+def train_and_save_model(file='TrainData.csv', epochs=100, validation_split=0.2):
     """Trains and saves the model with hyperparameter options.
 
     Args:
@@ -77,7 +77,7 @@ def train_and_save_model(file, epochs=100, validation_split=0.2):
     logging.info("Model trained and saved.")
 
 
-def fine_tune_model(epochs=10, validation_split=0.2):
+def fine_tune_model(epochs=50, validation_split=0.2):
     logging.info("Fine-tuning model...")
     df = read_data()
     if df.empty:
@@ -115,5 +115,6 @@ def fine_tune_model(epochs=10, validation_split=0.2):
 if __name__ == '__main__':
     print("Training model...")
     file = 'TrainData.csv'
-    train_and_save_model(file)
+    # train_and_save_model(file)
+    train_and_save_model()
     fine_tune_model()

@@ -1,8 +1,9 @@
 import threading
 import time
 from model_trainer import fine_tune_model
-from extend_predictions import build_graph
+from live_monitoring import build_graph
 from data_handler import read_data
+
 
 def display_data_loop():
     while True:
@@ -12,15 +13,16 @@ def display_data_loop():
         except Exception as e:
             print(f"Not Enough Data: {e}")
 
+
 def fine_tune_model_loop():
     while True:
         print("Fine-tuning model...")
         time.sleep(60)  # Fine-tune model every 60 seconds
         try:
-            data = read_data()
             fine_tune_model()
         except Exception as e:
             print(f"Error fine-tuning model: {e}")
+
 
 if __name__ == '__main__':
     print("Starting monitoring...")
