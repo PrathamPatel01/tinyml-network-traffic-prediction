@@ -8,6 +8,7 @@ import joblib
 import logging
 from data_handler import read_data
 import pandas as pd
+import matplotlib.pyplot as plt  # Import matplotlib for plotting
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
@@ -70,7 +71,17 @@ def train_and_save_model(file='packet_data.csv', epochs=100, validation_split=0.
     # Early stopping can be implemented here (see comments below)
 
     history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
-    # Plot training and validation loss curves (see comments below)
+
+    # Plot training and validation loss curves
+    plt.figure(figsize=(12, 6))
+    plt.plot(history.history['loss'], label='Training Loss')
+    plt.plot(history.history['val_loss'], label='Validation Loss')
+    plt.title('Training and Validation Loss')
+    plt.xlabel('Epochs')
+    plt.ylabel('Loss')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
 
     save_model(model, model_file)
     joblib.dump(scaler, scaler_file)
@@ -98,6 +109,17 @@ def fine_tune_model(epochs=50, validation_split=0.2):
         logging.info(f"Original model loss: {original_loss}")
 
         history = model.fit(X, y, epochs=epochs, verbose=0, validation_split=validation_split)
+
+        # Plot fine-tuning training and validation loss curves
+        plt.figure(figsize=(12, 6))
+        plt.plot(history.history['loss'], label='Fine-tuning Training Loss')
+        plt.plot(history.history['val_loss'], label='Fine-tuning Validation Loss')
+        plt.title('Fine-tuning Training and Validation Loss')
+        plt.xlabel('Epochs')
+        plt.ylabel('Loss')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
 
         fine_tuned_loss = model.evaluate(X, y, verbose=0)
         logging.info(f"Fine-tuned model loss: {fine_tuned_loss}")
