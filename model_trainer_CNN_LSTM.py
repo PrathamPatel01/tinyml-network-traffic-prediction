@@ -43,7 +43,7 @@ def create_model():
     return model
 
 
-def train_and_save_model(file='TrainData.csv', epochs=100, validation_split=0.2):
+def train_and_save_model(file='packet_data.csv', epochs=100, validation_split=0.2):
     """Trains and saves the model with hyperparameter options.
 
     Args:
@@ -117,4 +117,4 @@ if __name__ == '__main__':
     file = 'TrainData.csv'
     # train_and_save_model(file)
     train_and_save_model()
-    fine_tune_model()
+    # fine_tune_model()
