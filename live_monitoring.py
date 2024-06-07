@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import os
 import tensorflow as tf
-import time
 import sys
 import contextlib
+import io
 
 # Suppress TensorFlow and Keras messages
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -25,7 +25,7 @@ sequence_length = 5
 prediction_steps = 15  # 5 minutes (15 steps of 10 seconds each)
 
 last_timestamp = None  # To keep track of the last timestamp
-
+last_graph = None  # To store the last generated graph
 
 @contextlib.contextmanager
 def suppress_stdout():
@@ -58,7 +58,12 @@ def plot_predictions(df, true_values, predicted, extended_values=None, extended_
     plt.ylabel('Length')
     plt.title('Actual vs Predicted Values')
     plt.legend()
-    plt.show()
+    # Save plot to a BytesIO object
+    img = io.BytesIO()
+    plt.savefig(img, format='png')
+    img.seek(0)
+    plt.close()
+    return img
 
 
 def extend_predictions(model, last_sequence, steps, last_timestamp, interval):
@@ -87,15 +92,16 @@ def check_new_data(df):
 
 
 def build_graph():
+    global last_graph
     logging.info("Testing model...")
     df = read_data()
     if df.empty:
         logging.error("No data available for testing")
-        return
+        return last_graph, False
 
     if not check_new_data(df):
         logging.info("No new data available")
-        return
+        return last_graph, False
 
     df_resampled = df.resample('10s', on='Timestamp').sum().fillna(0).reset_index()
 
@@ -126,12 +132,6 @@ def build_graph():
     extended_predictions, extended_timestamps = extend_predictions(model, last_sequence, prediction_steps,
                                                                    last_timestamp, 10)
 
-    # Plot predictions
-    plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
-
-
-if __name__ == '__main__':
-    print("Testing model...")
-    while True:
-        build_graph()
-        time.sleep(5)
+    # Plot predictions and store in last_graph
+    last_graph = plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
+    return last_graph, True
