@@ -6,30 +6,42 @@ from model_trainer_CNN_LSTM import fine_tune_model
 
 app = Flask(__name__)
 
+
 @app.route('/plot.png')
 def plot_png():
     img, new_data = build_graph()
     if img:
+        logging.info("New graph generated.")
         return send_file(io.BytesIO(img.getvalue()), mimetype='image/png')
     elif last_graph:
+        logging.info("Using last graph.")
         return send_file(io.BytesIO(last_graph.getvalue()), mimetype='image/png')
     else:
+        logging.error("No graph available.")
         return "No graph available", 204
+
 
 @app.route('/status')
 def status():
     _, new_data = build_graph()
     return jsonify({"new_data": new_data})
 
+
 @app.route('/fine_tune', methods=['POST'])
 def fine_tune():
-    fine_tune_model()
-    return jsonify({"status": "Model fine-tuned successfully"})
+    try:
+        fine_tune_model()
+        return jsonify({"status": "Model fine-tuned successfully"})
+    except Exception as e:
+        logging.error(f"Error during fine-tuning: {e}")
+        return jsonify({"status": "Error during fine-tuning", "error": str(e)}), 500
+
 
 @app.route('/')
 def index():
     return render_template('index.html')
 
+
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(level=logging.DEBUG)  # Set to DEBUG to see more detailed logs
     app.run(debug=True)

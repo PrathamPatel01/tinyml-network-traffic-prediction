@@ -27,6 +27,7 @@ prediction_steps = 15  # 5 minutes (15 steps of 10 seconds each)
 last_timestamp = None  # To keep track of the last timestamp
 last_graph = None  # To store the last generated graph
 
+
 @contextlib.contextmanager
 def suppress_stdout():
     with open(os.devnull, 'w') as devnull:
@@ -112,7 +113,11 @@ def build_graph():
     sequences = sequences.reshape((sequences.shape[0], sequences.shape[1], 1))
 
     # Load model
-    model = load_model(model_file)
+    try:
+        model = load_model(model_file)
+    except Exception as e:
+        logging.error(f"Error loading model: {e}")
+        return last_graph, False
 
     # Make predictions
     with suppress_stdout():
@@ -135,3 +140,11 @@ def build_graph():
     # Plot predictions and store in last_graph
     last_graph = plot_predictions(df_resampled, targets, predictions, extended_predictions, extended_timestamps)
     return last_graph, True
+
+
+if __name__ == '__main__':
+    last_graph, success = build_graph()
+    if success:
+        with open("prediction_plot.png", "wb") as f:
+            f.write(last_graph.getbuffer())
+        print("Graph saved as prediction_plot.png")

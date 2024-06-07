@@ -33,7 +33,7 @@
                     } else {
                         document.getElementById('status-message').innerText = '';
                     }
-                    document.getElementById('plot').src = "{{ url_for('plot_png') }}" + "?" + new Date().getTime();
+                    document.getElementById('plot').src = '/plot.png?' + new Date().getTime();
                 });
         }
         setInterval(refreshPlot, 5000);
