@@ -8,9 +8,22 @@
 </head>
 <body>
     <h1>Network Monitoring</h1>
+    <button id="fine-tune-button">Fine Tune Model</button>
+    <p id="fine-tune-status" style="color: green;"></p>
     <img id="plot" src="{{ url_for('plot_png') }}" alt="Plot" width="800">
     <p id="status-message" style="color: red;"></p>
     <script>
+        document.getElementById('fine-tune-button').addEventListener('click', function() {
+            fetch('/fine_tune', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('fine-tune-status').innerText = data.status;
+                })
+                .catch(error => {
+                    document.getElementById('fine-tune-status').innerText = 'Error: ' + error;
+                });
+        });
+
         function refreshPlot() {
             fetch('/status')
                 .then(response => response.json())

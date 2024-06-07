@@ -21,10 +21,14 @@ def status():
     _, new_data = build_graph()
     return jsonify({"new_data": new_data})
 
+@app.route('/fine_tune', methods=['POST'])
+def fine_tune():
+    fine_tune_model()
+    return jsonify({"status": "Model fine-tuned successfully"})
+
 @app.route('/')
 def index():
     return render_template('index.html')
-
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
