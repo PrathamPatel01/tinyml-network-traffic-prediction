@@ -8,6 +8,9 @@ from datetime import datetime
 # Global variable for the update interval
 UPDATE_INTERVAL = 5
 
+# Specify the path to TShark executable
+pyshark.tshark.tshark.TSHARK_PATH = '/usr/bin/tshark'
+
 stop_sniffing = threading.Event()
 packet_data = []
 output_file = 'packet_data.csv'
