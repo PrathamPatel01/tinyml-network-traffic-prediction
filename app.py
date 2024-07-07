@@ -1,6 +1,7 @@
 from flask import Flask, render_template, send_file, jsonify
 import io
 import logging
+import subprocess
 from live_monitoring import build_graph, last_graph
 from model_trainer_CNN_LSTM import fine_tune_model
 
@@ -36,6 +37,16 @@ def fine_tune():
         logging.error(f"Error during fine-tuning: {e}")
         return jsonify({"status": "Error during fine-tuning", "error": str(e)}), 500
 
+
+@app.route('/start_capture', methods=['POST'])
+def start_capture():
+    try:
+        # Start capture.py in a new process
+        subprocess.Popen(['python', 'capture.py'])
+        return jsonify({"status": "Capture started successfully"})
+    except Exception as e:
+        logging.error(f"Error starting capture: {e}")
+        return jsonify({"status": "Error starting capture", "error": str(e)}), 500
 
 @app.route('/')
 def index():
