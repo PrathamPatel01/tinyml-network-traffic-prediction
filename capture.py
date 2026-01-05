@@ -13,7 +13,7 @@ pyshark.tshark.tshark.TSHARK_PATH = '/usr/bin/tshark'
 
 stop_sniffing = threading.Event()
 packet_data = []
-output_file = 'packet_data.csv'
+output_file = 'data/packet_data.csv'
 youtube_cidr = '74.125.205.0/24'
 
 def get_local_ip():
@@ -66,7 +66,7 @@ def capture_packets(network_interface, local_ip_addr):
     save_thread = threading.Thread(target=periodic_save)
     save_thread.start()
 
-    input()
+    # input(    "Press Enter to stop capturing...\n")
     stop_sniffing.set()
     sniff_thread.join()
     save_thread.join()
@@ -94,12 +94,12 @@ def periodic_save():
         time.sleep(UPDATE_INTERVAL)
         save_packets_to_csv(packet_data, output_file)
 
-if __name__ == "__main__":
-    interface = "Wi-Fi"  # Update this with your actual interface name
-    local_ip = get_local_ip()
-    if local_ip:
-        print(f"Local IP address: {local_ip}")
-        print(f"Output file path: {output_file}")
-        capture_packets(interface, local_ip)
-    else:
-        print("Could not determine local IP address.")
+# if __name__ == "__main__":
+#     interface = "eth0"  # Update this with your actual interface name
+#     local_ip = get_local_ip()
+#     if local_ip:
+#         print(f"Local IP address: {local_ip}")
+#         print(f"Output file path: {output_file}")
+#         capture_packets(interface, local_ip)
+#     else:
+#         print("Could not determine local IP address.")

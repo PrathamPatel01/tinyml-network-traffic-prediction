@@ -4,10 +4,10 @@ import logging
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 
-data_file = 'packet_data.csv'
+data_file = 'data/packet_data.csv'
 
 
-def read_data(file_name='packet_data.csv'):
+def read_data(file_name='data/packet_data.csv'):
     try:
         df = pd.read_csv(file_name, parse_dates=['Timestamp'])
         logging.info(f"Data read: {df.shape} rows")
